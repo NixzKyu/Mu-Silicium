@@ -1,0 +1,23 @@
+## @file
+# Zircon platform errata hooks: winload transfer marker.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = ZirconErrataPatchesLib
+  FILE_GUID                      = 6A2E7D41-9C3B-4F87-B0D4-3A7C1E2D5F90
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = ErrataPatchesLib
+
+[Sources]
+  ZirconErrataPatchesLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  SiliciumPkg/SiliciumPkg.dec
+
+[LibraryClasses]
+  DebugLib

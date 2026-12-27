@@ -6,6 +6,10 @@
 
 This Project focuses on Making ARM-Based Devices Boot Operating Systems like Windows or Linux using Custom UEFI Firmware.
 
+### Zircon Port (Redmi Note 13 Pro+ 5G / MT6886)
+Port khusus device **Xiaomi Redmi Note 13 Pro+ 5G** (`zircon`, MT6886/Dimensity 7200-Ultra). 
+Detail addressing, sumber DTS/iomem, dan metode cari address ada di: [`Platforms/Xiaomi/zirconPkg/README.md`](Platforms/Xiaomi/zirconPkg/README.md).
+
 ## Resources
 
 - [Status](Status.md)
