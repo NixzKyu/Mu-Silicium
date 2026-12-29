@@ -91,14 +91,20 @@ GetFrameBufferInfos (
   OUT UINT32               *Height,
   OUT UINT32               *ColorDepth)
 {
+  EFI_STATUS                   Status;
   EFI_MEMORY_REGION_DESCRIPTOR FrameBufferRegion;
 
+  ZeroMem (&FrameBufferRegion, sizeof (FrameBufferRegion));
+
   // Locate "Display Reserved" Memory Region
-  LocateMemoryRegionByName ("Display Reserved", &FrameBufferRegion);
-  LocateMemoryRegionByName ("Display_Reserved", &FrameBufferRegion);
+  Status = LocateMemoryRegionByName ("Display Reserved", &FrameBufferRegion);
+  if (EFI_ERROR (Status) || FrameBufferRegion.Address == 0 || FrameBufferRegion.Length == 0) {
+    ZeroMem (&FrameBufferRegion, sizeof (FrameBufferRegion));
+    Status = LocateMemoryRegionByName ("Display_Reserved", &FrameBufferRegion);
+  }
 
   // Verify Frame Buffer Region
-  if (!FrameBufferRegion.Address) {
+  if (EFI_ERROR (Status) || FrameBufferRegion.Address == 0) {
     DEBUG ((EFI_D_ERROR, "Failed to Locate \"Display Reserved\" Memory Region!\n"));
     return EFI_NOT_FOUND;
   }

@@ -222,12 +222,19 @@ GetFrameBufferMemory (
   OUT EFI_PHYSICAL_ADDRESS *Base,
   OUT UINT64               *Length)
 {
+  EFI_STATUS                   Status;
   EFI_MEMORY_REGION_DESCRIPTOR FbRegion;
 
+  ZeroMem (&FbRegion, sizeof (FbRegion));
+
   // Locate "Display Reserved" Memory Region
-  LocateMemoryRegionByName ("Display Reserved", &FbRegion);
-  LocateMemoryRegionByName ("Display_Reserved", &FbRegion);
-  if (!FbRegion.Address && !FbRegion.Length) {
+  Status = LocateMemoryRegionByName ("Display Reserved", &FbRegion);
+  if (EFI_ERROR (Status) || FbRegion.Address == 0 || FbRegion.Length == 0) {
+    ZeroMem (&FbRegion, sizeof (FbRegion));
+    Status = LocateMemoryRegionByName ("Display_Reserved", &FbRegion);
+  }
+
+  if (EFI_ERROR (Status) || FbRegion.Address == 0 || FbRegion.Length == 0) {
     return EFI_NOT_FOUND;
   }
 

@@ -53,8 +53,12 @@ AdoptOverlay (
 
     Con = MmioRead32 (OverlayBase + MTK_OVL_CON (Layer));
     Con = (Con & ~MTK_OVL_FORMAT_MASK) | MTK_OVL_RGBA8888 | MTK_OVL_BYTE_SWAP;
+    // Keep layer fully opaque and use per-layer alpha, not global blend.
+    // This mirrors MT6886 SimpleFbDxe MtkAdoptOverlay.
+    Con = (Con & ~MTK_OVL_ALPHA_MASK) | 0xFFU;
+    Con &= ~MTK_OVL_AEN;
     MmioWrite32 (OverlayBase + MTK_OVL_CON (Layer), Con);
-    MmioWrite32 (OverlayBase + MTK_OVL_PITCH (Layer), 1088 * 4);
+    MmioWrite32 (OverlayBase + MTK_OVL_PITCH (Layer), 1248 * 4);
     MmioWrite32 (OverlayBase + MTK_OVL_ADDR (Layer), (UINT32)FrameBufferAddress);
   }
 }

@@ -23,14 +23,20 @@ STATIC
 VOID
 ClearFrameBuffer (VOID)
 {
+  EFI_STATUS                   Status;
   EFI_MEMORY_REGION_DESCRIPTOR FrameBufferRegion;
 
+  ZeroMem (&FrameBufferRegion, sizeof (FrameBufferRegion));
+
   // Locate "Display Reserved" Memory Region
-  LocateMemoryRegionByName ("Display Reserved", &FrameBufferRegion);
-  LocateMemoryRegionByName ("Display_Reserved", &FrameBufferRegion);
+  Status = LocateMemoryRegionByName ("Display Reserved", &FrameBufferRegion);
+  if (EFI_ERROR (Status) || FrameBufferRegion.Address == 0 || FrameBufferRegion.Length == 0) {
+    ZeroMem (&FrameBufferRegion, sizeof (FrameBufferRegion));
+    Status = LocateMemoryRegionByName ("Display_Reserved", &FrameBufferRegion);
+  }
 
   // Clear Memory Region
-  if (FrameBufferRegion.Address != 0 && FrameBufferRegion.Length != 0) {
+  if (!EFI_ERROR (Status) && FrameBufferRegion.Address != 0 && FrameBufferRegion.Length != 0) {
     ZeroMem ((VOID *)FrameBufferRegion.Address, FrameBufferRegion.Length);
   }
 }

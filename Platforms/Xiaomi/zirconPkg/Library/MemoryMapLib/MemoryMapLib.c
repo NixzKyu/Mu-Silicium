@@ -51,7 +51,9 @@ gMemoryDescriptor[] = {
   {"mblock-tee-shm",     0x007C400000, 0x00400000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1926: reg 0x7c400000 0x400000 */
   {"mblock-tee-secmem",  0x007C800000, 0x00600000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1938: reg 0x7c800000 0x600000 */
   {"mblock-smmu_pgd",    0x007CE00000, 0x02200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1973: reg 0x7ce00000 0x2200000 */
-  {"mblock-emi_isu",     0x007F000000, 0x00800000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 2019: reg 0x7f000000 0x800000 */
+  {"mblock-emi_isu",     0x007F000000, 0x00241000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 2019: 0x7f000000..0x7f800000, split for UEFI log */
+  {"UEFI Log Ring",      0x007F241000, 0x00010000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* Shared FrameBufferSerialPortLib/MsBootOptionsLib log */
+  {"mblock-emi_isu2",    0x007F251000, 0x005AF000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* remainder of zircon.dts 2019: 0x7f000000 0x800000 */
   {"mblock-csffwlog",    0x007F800000, 0x00100000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1764: reg 0x7f800000 0x100000 */
   {"mblock-mcupm",       0x007F900000, 0x00100000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1944: reg 0x7f900000 0x100000 */
   {"mblock-mcupm_dbg",   0x007FA00000, 0x00300000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1950: reg 0x7fa00000 0x300000 */
@@ -82,7 +84,7 @@ gMemoryDescriptor[] = {
   {"mblock-adsp_shared", 0x00F8000000, 0x00530000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1770: reg 0xf8000000 0x530000 */
   {"mblock-dfdsoc_dump", 0x00FD000000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1908: reg 0xfd000000 0x200000 */
   {"mblock-dfdmcu_dump", 0x00FD400000, 0x00280000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1914: reg 0xfd400000 0x280000 */
-  {"mblock-framebuffer", 0x00FD91F000, 0x026E0000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN}, /* zircon.dts 1997-2001: reg 0xfd91f000 0x26e0000 */
+  {"Display Reserved",   0x00FD91F000, 0x026E0000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN}, /* zircon.dts 1997-2001: reg 0xfd91f000 0x26e0000 */
   {"mblock-dramc-rk0",   0x01BFFFE000, 0x00002000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 2037: reg 0x1bfffe000 0x2000 */
   {"mblock-unmap2",      0x0326E00000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1967: reg 0x326e00000 0x200000 */
   {"mblock-gz",          0x0327200000, 0x00C00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1979: reg 0x327200000 0xc00000 */

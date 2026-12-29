@@ -1,0 +1,51 @@
+name: Build UEFI for a device
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: 'Device codename (e.g. zircon)'
+        required: true
+        type: string
+      build_mode:
+        description: 'Build mode'
+        required: true
+        default: 'DEBUG'
+        type: choice
+        options:
+          - DEBUG
+          - RELEASE
+      model:
+        description: 'Device model index'
+        required: false
+        default: '0'
+        type: string
+      secureboot:
+        description: 'Enable Secure Boot'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  CI_BUILD: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build UEFI
+        run: |
+          bash ./setup_env.sh -p apt
+          if [ "${{ inputs.secureboot }}" = "true" ]; then
+            python3 ./build_uefi.py -d "${{ inputs.device }}" -r "${{ inputs.build_mode }}" -c -s -m "${{ inputs.model }}"
+          else
+            python3 ./build_uefi.py -d "${{ inputs.device }}" -r "${{ inputs.build_mode }}" -c -m "${{ inputs.model }}"
+          fi
+
+      - name: Upload UEFI image
+        uses: actions/upload-artifact@v7
+        with:
+          name: uefi-${{ inputs.device }}
+          path: ./Mu-*
+          compression-level: 9

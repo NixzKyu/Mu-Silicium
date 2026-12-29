@@ -29,6 +29,8 @@
 #define MTK_OVL_FORMAT_MASK            0x010F000
 #define MTK_OVL_RGBA8888               (2 << 12)
 #define MTK_OVL_BYTE_SWAP              (1 << 24)
+#define MTK_OVL_AEN                    (1U << 8)   /* per-pixel alpha enable */
+#define MTK_OVL_ALPHA_MASK             0xFFU       /* constant alpha byte in CON[7:0] */
 
 //
 // WatchDog Timer Values
