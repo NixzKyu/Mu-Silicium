@@ -10,12 +10,12 @@ APRIORI DXE {
   INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
   INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
 
-  INF MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
-  INF MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
-  INF MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
-  INF MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
-
-  INF FatPkg/EnhancedFatDxe/Fat.inf
+  # Storage stack disabled for first boot safety
+  # INF MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
+  # INF MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
+  # INF MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
+  # INF MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
+  # INF FatPkg/EnhancedFatDxe/Fat.inf
   INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
   INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
   INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf

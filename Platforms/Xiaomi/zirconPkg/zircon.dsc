@@ -23,7 +23,7 @@
   BUILD_TARGETS                  = RELEASE|DEBUG
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = zirconPkg/zircon.fdf
-  USE_CUSTOM_DISPLAY_DRIVER      = 0
+  USE_CUSTOM_DISPLAY_DRIVER      = 1
 
 !include MT6886Pkg/MT6886Pkg.dsc.inc
 
@@ -72,9 +72,11 @@
 
   #
   # Framebuffer console layout (SiliciumPkg FrameBufferSerialPortLib).
-  # Uses panel width/height; stride unknown (see note above).
+  # This lib computes stride from PcdFrameBufferWidth*BPP (assumes width==pitch).
+  # Use pitch (1248 px) so console stride matches actual framebuffer pitch.
+  # Visible panel width is 1220 (PcdMipiFrameBufferVisibleWidth above).
   #
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1220
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1248
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|2712
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|32
 
@@ -141,7 +143,7 @@
   # SCSI/UFS support libs
   UefiScsiLib|MdePkg/Library/UefiScsiLib/UefiScsiLib.inf
 
-  # --- Optional: UEFI Shell libs (disabled) ---
+  # UEFI Shell
   # ShellLib|ShellPkg/Library/UefiShellLib/UefiShellLib.inf
   # ShellCommandLib|ShellPkg/Library/UefiShellCommandLib/UefiShellCommandLib.inf
   # HandleParsingLib|ShellPkg/Library/UefiHandleParsingLib/UefiHandleParsingLib.inf
@@ -152,7 +154,7 @@
   #
   # Custom display: MT6886 LK handoff takeover (OVL fixup)
   #
-  # MT6886Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+  MT6886Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 !endif
 
   #
@@ -174,13 +176,14 @@
   MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
 
   #
-  # USB Reader, ex. FAT16/FAT32 Flashdisk
+  # USB Reader, ex. FAT16/FAT32 Flashdisk (disabled: no USB storage access for now)
   #
-  MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
-  MdeModulePkg/Bus/Usb/UsbMassStorageDxe/UsbMassStorageDxe.inf
-  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
-  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
-  FatPkg/EnhancedFatDxe/Fat.inf
+  # MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+  # MdeModulePkg/Bus/Usb/UsbMassStorageDxe/UsbMassStorageDxe.inf
+  # Storage/partition disabled for first boot safety (avoid touching disk data)
+  # MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  # MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  # FatPkg/EnhancedFatDxe/Fat.inf
   
   #
   # Keypad (volume down on KPD, volume up/power on MT6363) and its text input
@@ -195,10 +198,10 @@
   #
 
   #
-  # SCSI stack (UFS boot path)
+  # SCSI stack (UFS boot path) - disabled for first boot safety
   #
-  MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
-  MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
+  # MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
+  # MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
 
   #
   # UEFI Shell

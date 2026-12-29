@@ -31,7 +31,7 @@ gMemoryDescriptor[] = {
    */
   {"UEFI Stack",         0x0040C00000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
   {"CPU Vectors",        0x0040C40000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, BsCode, WRITE_BACK},
-  {"DXE Heap",           0x0040C50000, 0x003FB0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK}, /* 0x40C50000..0x47C80000, before iomem reserved hole at 0x47C80000 (iomem.txt line 317) */
+  {"DXE Heap",           0x0040C50000, 0x003FB0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK}, /* 0x40C50000..0x44C00000 (size 0x3FB0000), inside System RAM (iomem.txt 313); ends before reserved hole near 0x47C80000 (iomem.txt 317) */
   {"DXE Heap",           0x0048402000, 0x007BFE000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK}, /* 0x48402000..0x50000000, System RAM (iomem.txt 324), below FD */
   {"UEFI FD",            0x0050000000, 0x00700000, AddMem, SYS_MEM, SYS_MEM_CAP, BsCode, WRITE_BACK}, /* config: zircon.toml uefi_fd.base=0x50000000 size=0x700000 */
 
@@ -106,6 +106,15 @@ gMemoryDescriptor[] = {
   {"WatchDog Timer",     0x001C007000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dts 9465-9467 */
   {"Display OVL0",       0x0014002000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dts 9749 */
   {"Display OVL0_2L",    0x0014003000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dts 9762 */
+
+  /* MMIO for enabled peripherals (addresses from zircon.dsc PCDs / DTS names in comments). */
+  {"KPD Keypad",         0x001C00E000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdKeypadBase=0x1c00e000 (kp@1c00e000) */
+  {"SPMI PMIF",          0x001C804000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdPmifBase=0x1c804000 (spmi@1c804000) */
+  {"USB XHCI",           0x0011200000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdXhciBase=0x11200000 */
+  {"SSUSB IPPC",         0x0011203E00, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdIppcBase=0x11203e00 */
+  {"USB U2 PHY",         0x0011E40000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdU2PhyBase=0x11e40000 */
+  {"I2C5 (MT6375)",      0x0011280000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdI2cBase=0x11280000 */
+  {"PERICFG AO",         0x0011036000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdPericfgAoBase=0x11036000 */
 };
 
 VOID
