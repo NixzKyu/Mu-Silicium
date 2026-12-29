@@ -112,8 +112,7 @@ gMemoryDescriptor[] = {
   /* MMIO for enabled peripherals (addresses from zircon.dsc PCDs / DTS names in comments). */
   {"KPD Keypad",         0x001C00E000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdKeypadBase=0x1c00e000 (kp@1c00e000) */
   {"SPMI PMIF",          0x001C804000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdPmifBase=0x1c804000 (spmi@1c804000) */
-  {"USB XHCI",           0x0011200000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdXhciBase=0x11200000 */
-  {"SSUSB IPPC",         0x0011203E00, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdIppcBase=0x11203e00 */
+  {"USB XHCI/SSUSB",     0x0011200000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* xhci@11200000(0x1000) + ssusb@11201000(0x2e00,ippc@11203e00); PcdXhciBase/PcdIppcBase */
   {"USB U2 PHY",         0x0011E40000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdU2PhyBase=0x11e40000 */
   {"I2C5 (MT6375)",      0x0011280000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdI2cBase=0x11280000 */
   {"PERICFG AO",         0x0011036000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdPericfgAoBase=0x11036000 */
