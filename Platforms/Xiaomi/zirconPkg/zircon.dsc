@@ -144,9 +144,9 @@
   UefiScsiLib|MdePkg/Library/UefiScsiLib/UefiScsiLib.inf
 
   # UEFI Shell
-  # ShellLib|ShellPkg/Library/UefiShellLib/UefiShellLib.inf
-  # ShellCommandLib|ShellPkg/Library/UefiShellCommandLib/UefiShellCommandLib.inf
-  # HandleParsingLib|ShellPkg/Library/UefiHandleParsingLib/UefiHandleParsingLib.inf
+  ShellLib|ShellPkg/Library/UefiShellLib/UefiShellLib.inf
+  ShellCommandLib|ShellPkg/Library/UefiShellCommandLib/UefiShellCommandLib.inf
+  HandleParsingLib|ShellPkg/Library/UefiHandleParsingLib/UefiHandleParsingLib.inf
   # OrderedCollectionLib|MdePkg/Library/BaseOrderedCollectionRedBlackTreeLib/BaseOrderedCollectionRedBlackTreeLib.inf
 
 [Components]
@@ -198,12 +198,14 @@
   #
 
   #
-  # SCSI stack (UFS boot path) - disabled for first boot safety
+  # UFS + SCSI stack (Internal Storage boot path)
   #
-  # MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
-  # MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
+  MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
+  MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
+  MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
+  MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
 
   #
   # UEFI Shell
   #
-  # ShellPkg/Application/Shell/Shell.inf
+  ShellPkg/Application/Shell/Shell.inf

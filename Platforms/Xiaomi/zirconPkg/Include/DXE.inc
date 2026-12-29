@@ -21,11 +21,11 @@
   INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
   INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
   INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
-  # Storage stack disabled for first boot safety
-  # INF MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
-  # INF MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
-  # INF MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
-  # INF MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
+  # Storage stack (UFS -> SCSI -> Partition/FAT)
+  INF MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
+  INF MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
+  INF MdeModulePkg/Bus/Scsi/ScsiBusDxe/ScsiBusDxe.inf
+  INF MdeModulePkg/Bus/Scsi/ScsiDiskDxe/ScsiDiskDxe.inf
   INF SiliciumPkg/Drivers/KeypadDeviceDxe/KeypadDeviceDxe.inf
   INF SiliciumPkg/Drivers/KeypadDxe/KeypadDxe.inf
 

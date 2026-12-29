@@ -74,8 +74,8 @@ READ_LOCK_STATUS   = TRUE
   INF MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
   INF RuleOverride = ACPITABLE zirconPkg/AcpiTables/AcpiTables.inf
 
-  # Shell removed for first boot.
-  # INF ShellPkg/Application/Shell/Shell.inf
+  # UEFI Shell
+  INF ShellPkg/Application/Shell/Shell.inf
 
   !include MediaTekPkg/Extra.fdf.inc
 
