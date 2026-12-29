@@ -37,6 +37,7 @@ jobs:
       - name: Build UEFI
         run: |
           bash ./setup_env.sh -p apt
+          sudo apt-get update && sudo apt-get install -y acpica-tools
           if [ "${{ inputs.secureboot }}" = "true" ]; then
             python3 ./build_uefi.py -d "${{ inputs.device }}" -r "${{ inputs.build_mode }}" -c -s -m "${{ inputs.model }}"
           else
