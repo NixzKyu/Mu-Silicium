@@ -35,6 +35,17 @@ gMemoryDescriptor[] = {
   {"DXE Heap",           0x0048402000, 0x007BFE000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK}, /* 0x48402000..0x50000000, System RAM (iomem.txt 324), below FD */
   {"UEFI FD",            0x0050000000, 0x00700000, AddMem, SYS_MEM, SYS_MEM_CAP, BsCode, WRITE_BACK}, /* config: zircon.toml uefi_fd.base=0x50000000 size=0x700000 */
 
+  /* ---------------- Android boot payload (Step 4, read-only staging) --------
+   * Source: iomem.txt 324: 48402000-6fffffff : System RAM.
+   * Placed above mblock-aee_lk (zircon.dts 2049: 0x50700000 size 0x800000,
+   * ends 0x50F00000) and below mblock-adsp_img (zircon.dts 1813: 0x7A000000).
+   * Size 0xB400000 (180 MiB): kernel Image 48MiB @0x51000000, DTB copy 2MiB
+   * @0x54000000, combined initrd 64MiB @0x55000000, compressed kernel staging
+   * 32MiB @0x5A000000, scratch 4MiB @0x5C000000. No overlap with any mblock.
+   * Reserv prevents DXE allocation; runtime loader validates before use.
+   */
+  {"Linux Payload",      0x0051000000, 0x0B400000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},
+
   /* ---------------- Reserved (mblock reserved-memory nodes, zircon.dts) ---------------- */
   /* Source: zircon.dts reserved-memory mblock nodes (lines shown). All marked Reserv. */
   {"mblock-aee_kinfo",   0x0048080000, 0x00010000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 2072: reg 0x48080000 0x10000 */
@@ -85,6 +96,16 @@ gMemoryDescriptor[] = {
   {"mblock-dfdsoc_dump", 0x00FD000000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1908: reg 0xfd000000 0x200000 */
   {"mblock-dfdmcu_dump", 0x00FD400000, 0x00280000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1914: reg 0xfd400000 0x280000 */
   {"Display Reserved",   0x00FD91F000, 0x026E0000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN}, /* zircon.dts 1997-2001: reg 0xfd91f000 0x26e0000 */
+
+  /* ABL live DTB handoff region (Step 4). Source: vendor_boot_a header
+   * dtb_addr=0x47c80000, dtb_size=0x43420 (275488 bytes); iomem.txt 316:
+   * 47c80000-47cd5fff : reserved (0x56000). Live /sys/firmware/fdt matches
+   * zircon.dtb (351322 bytes) and fits in this hole. BootShim does not copy
+   * over this address (FD is 0x50000000..0x50700000). Reserv prevents DXE
+   * allocation and ensures MMU maps it; loader validates FDT magic/size
+   * at runtime and aborts if invalid (no /dev/mem proof in UEFI context). */
+  {"ABL DTB Reserved",   0x0047C80000, 0x00056000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},
+
   {"mblock-dramc-rk0",   0x01BFFFE000, 0x00002000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 2037: reg 0x1bfffe000 0x2000 */
   {"mblock-unmap2",      0x0326E00000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1967: reg 0x326e00000 0x200000 */
   {"mblock-gz",          0x0327200000, 0x00C00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK}, /* zircon.dts 1979: reg 0x327200000 0xc00000 */
@@ -116,6 +137,7 @@ gMemoryDescriptor[] = {
   {"USB U2 PHY",         0x0011E40000, 0x000010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdU2PhyBase=0x11e40000 */
   {"I2C5 (MT6375)",      0x0011280000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdI2cBase=0x11280000 */
   {"PERICFG AO",         0x0011036000, 0x000001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* zircon.dsc PcdPericfgAoBase=0x11036000 */
+  {"UFS Host",           0x00112B0000, 0x00003000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE}, /* vendor_boot_a DTB (fdtdump vb_0.dtb): ufshci@112b0000 reg=<0x0 0x112b0000 0x0 0x2300>; mapped 0x3000 (page-aligned cover) */
 };
 
 VOID

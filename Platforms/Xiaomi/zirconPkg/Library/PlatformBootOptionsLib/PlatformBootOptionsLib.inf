@@ -1,5 +1,5 @@
 ## @file
-# Platform boot options for the Xiaomi Redmi Note 12T Pro (zircon).
+# Platform boot options for the Xiaomi Redmi Note 13 Pro+ 5G (zircon).
 #
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 ##
@@ -17,11 +17,7 @@
 
 [Packages]
   MdePkg/MdePkg.dec
-  ShellPkg/ShellPkg.dec
   SiliciumPkg/SiliciumPkg.dec
-
-[Guids]
-  gUefiShellFileGuid
 
 [LibraryClasses]
   MemoryAllocationLib

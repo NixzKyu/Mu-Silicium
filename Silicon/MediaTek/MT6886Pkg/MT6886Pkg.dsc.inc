@@ -62,9 +62,8 @@
   #
   # Storage: MediaTek UFS host controller + generic UFS pass-thru
   #
-  # Disabled for zircon first-boot safety (no storage access)
-  # MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
-  # MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
+  MT6886Pkg/Drivers/MtkUfsDxe/MtkUfsDxe.inf
+  MT6886Pkg/Drivers/MtkUfsPassThruDxe/UfsPassThruDxe.inf
   # MT6886Pkg/Drivers/ZirconUfsDiagDxe/ZirconUfsDiagDxe.inf
   MT6886Pkg/Drivers/ZirconKeypadDxe/ZirconKeypadDxe.inf
   MT6886Pkg/Drivers/ZirconPmicKeysDxe/ZirconPmicKeysDxe.inf

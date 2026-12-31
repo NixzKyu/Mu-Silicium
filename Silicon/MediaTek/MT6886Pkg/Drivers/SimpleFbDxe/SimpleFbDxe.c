@@ -344,6 +344,20 @@ SimpleFbDxeInitialize(
       &gEfiGraphicsOutputProtocolGuid, &mDisplay, NULL);
 
   ASSERT_EFI_ERROR(Status);
+  if (!EFI_ERROR(Status)) {
+    DEBUG((
+        EFI_D_ERROR,
+        "SimpleFbDxe: GOP ready base=0x%lx size=0x%x res=%ux%u pitch=%u fmt=%u layers=%u stride=%u\n",
+        (UINT64)mDisplay.Mode->FrameBufferBase,
+        mDisplay.Mode->FrameBufferSize,
+        mDisplay.Mode->Info->HorizontalResolution,
+        mDisplay.Mode->Info->VerticalResolution,
+        mDisplay.Mode->Info->PixelsPerScanLine,
+        (UINT32)mDisplay.Mode->Info->PixelFormat,
+        MipiFrameBufferLayers,
+        LineLength
+        ));
+  }
 
   return Status;
 }

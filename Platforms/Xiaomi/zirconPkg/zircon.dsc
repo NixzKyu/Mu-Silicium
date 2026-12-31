@@ -27,6 +27,13 @@
 
 !include MT6886Pkg/MT6886Pkg.dsc.inc
 
+[BuildOptions]
+  #
+  # Keep DEBUG() calls compiled in the default RELEASE build for bring-up
+  # logging. Override the -D MDEPKG_NDEBUG inherited from SiliciumPkg.dsc.inc.
+  #
+  RELEASE_CLANGPDB_*_CC_FLAGS = -U MDEPKG_NDEBUG
+
 [PcdsFixedAtBuild]
   #
   # DDR Memory
@@ -107,18 +114,38 @@
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut|0
 
   #
+  # Fixed zircon boot menu (replaces generic BootManagerMenuApp and its
+  # BlockIo/ScsiDisk auto-enumeration).
+  # FILE_GUID: zirconPkg/Application/ZirconBootMenu/ZirconBootMenu.inf
+  #
+  gEfiMdeModulePkgTokenSpaceGuid.PcdBootManagerMenuFile|{ 0x21, 0x3C, 0x7E, 0x5A, 0x4D, 0x9B, 0x86, 0x4F, 0xA1, 0xE2, 0x7C, 0x3D, 0x5F, 0x6A, 0x8B, 0x90 }
+
+  #
   # Normal boot order. The keypad driver now provides Volume Up, so the
   # Boot Manager can be entered with Volume Up.
   #
   gSiliciumPkgTokenSpaceGuid.PcdUefiShellBootFirst|FALSE
 
   #
-  # Boot log: error-only for the interactive Boot Manager. Use 0x8000104F
-  # when UFS/link-up diagnostics are needed.
+  # Boot log: keep DEBUG output enabled for bring-up diagnostics.
   #
-  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x8000004F
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x8040104F
+
+!if $(TARGET) == DEBUG
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x2F
+!else
+  # RELEASE: enable DEBUG_PRINT only; keep assertions non-fatal.
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x02
+!endif
 
 [LibraryClasses]
+  #
+  # Always route DEBUG() to the on-screen framebuffer console, even in
+  # RELEASE where SiliciumPkg.dsc.inc would otherwise select the null libs.
+  #
+  SerialPortLib|SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
+  DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
+
   #
   # Memory Libraries
   #
@@ -136,9 +163,11 @@
   ErrataPatchesLib|zirconPkg/Library/ZirconErrataPatchesLib/ZirconErrataPatchesLib.inf
 
   #
-  # Boot options (Shell removed for first boot).
+  # Fixed boot menu only: no generic MsBootOptionsLib defaults, no
+  # BlockIo/ScsiDisk boot option enumeration, no FAT log dump.
   #
   PlatformBootOptionsLib|zirconPkg/Library/PlatformBootOptionsLib/PlatformBootOptionsLib.inf
+  MsBootOptionsLib|zirconPkg/Library/ZirconBootOptionsLib/ZirconBootOptionsLib.inf
 
   # SCSI/UFS support libs
   UefiScsiLib|MdePkg/Library/UefiScsiLib/UefiScsiLib.inf
@@ -176,14 +205,13 @@
   MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
 
   #
-  # USB Reader, ex. FAT16/FAT32 Flashdisk (disabled: no USB storage access for now)
+  # USB Reader, ex. FAT16/FAT32 Flashdisk
   #
-  # MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
-  # MdeModulePkg/Bus/Usb/UsbMassStorageDxe/UsbMassStorageDxe.inf
-  # Storage/partition disabled for first boot safety (avoid touching disk data)
-  # MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
-  # MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
-  # FatPkg/EnhancedFatDxe/Fat.inf
+  MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+  MdeModulePkg/Bus/Usb/UsbMassStorageDxe/UsbMassStorageDxe.inf
+  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  FatPkg/EnhancedFatDxe/Fat.inf
   
   #
   # Keypad (volume down on KPD, volume up/power on MT6363) and its text input
@@ -209,3 +237,13 @@
   # UEFI Shell
   #
   ShellPkg/Application/Shell/Shell.inf
+
+  #
+  # Fixed boot menu (no BlockIo/ScsiDisk auto-enumeration)
+  #
+  zirconPkg/Application/ZirconBootMenu/ZirconBootMenu.inf
+
+  #
+  # Read-only Android boot info/staging tool (NO jump, NO write)
+  #
+  zirconPkg/Application/AndroidBootInfo/AndroidBootInfo.inf

@@ -77,6 +77,12 @@ READ_LOCK_STATUS   = TRUE
   # UEFI Shell
   INF ShellPkg/Application/Shell/Shell.inf
 
+  # Fixed boot menu (no BlockIo/ScsiDisk auto-enumeration)
+  INF zirconPkg/Application/ZirconBootMenu/ZirconBootMenu.inf
+
+  # Read-only Android boot info/staging tool (NO jump, NO write)
+  INF zirconPkg/Application/AndroidBootInfo/AndroidBootInfo.inf
+
   !include MediaTekPkg/Extra.fdf.inc
 
 [FV.FVMAIN_COMPACT]
