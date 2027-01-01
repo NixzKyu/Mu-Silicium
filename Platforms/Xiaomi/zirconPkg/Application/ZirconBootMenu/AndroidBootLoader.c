@@ -607,8 +607,9 @@ JumpToKernelAArch64 (
 
 EFI_STATUS
 BootAndroidSlot (
-  IN EFI_HANDLE  ImageHandle,
-  IN CHAR16      Slot
+  IN EFI_HANDLE       ImageHandle,
+  IN CHAR16           Slot,
+  IN ZIRCON_BOOT_MODE Mode
   )
 {
   EFI_STATUS Status;
@@ -659,7 +660,8 @@ BootAndroidSlot (
     return EFI_INVALID_PARAMETER;
   }
 
-  Print (L"\n=== Zircon Android Boot (Step 4, READ-ONLY) ===\n");
+  Print (L"\n=== Zircon Android/Recovery Boot (READ-ONLY) ===\n");
+  Print (L"Mode: %s\n", (Mode == ZIRCON_BOOT_MODE_RECOVERY) ? L"Recovery" : L"Android");
   Print (L"Slot: %c (selected by user). TODO(step 6): detect active/current slot marker.\n", Slot);
   Print (L"Policy: ReadBlocks/ReadDisk only. No writes. No EBS/jump before verify+confirm.\n\n");
 
@@ -687,6 +689,22 @@ BootAndroidSlot (
       Print (L"[WARN] using slot_a bootconfig with patched slot_suffix=_b (bring-up shortcut)\n");
     } else {
       Print (L"[INFO] using embedded slot_a bootconfig (slot_suffix=_a)\n");
+    }
+
+    /* Recovery mode: zircon has no separate recovery partition in fstab
+     * (fstab.mt6886 shows boot/init_boot/vendor_boot slotselect but no
+     * recovery_a/b). Vendor ramdisk contains init.recovery.mt6886.rc.
+     * We boot same GKI images but patch bootconfig in RAM to request
+     * recovery-mode boot. This is RAM-only, no partition write.
+     * Evidence-based but still bring-up: verify on device. */
+    if (Mode == ZIRCON_BOOT_MODE_RECOVERY) {
+      CHAR8 *Fn = AsciiStrStr (BootconfigBuf, "androidboot.force_normal_boot=1");
+      if (Fn != NULL) {
+        Fn[30] = '0'; /* ...boot=1 -> ...boot=0 */
+        Print (L"[INFO] recovery mode: patched androidboot.force_normal_boot=0 (RAM only)\n");
+      } else {
+        Print (L"[WARN] force_normal_boot flag not found; recovery mode patch skipped\n");
+      }
     }
   }
   BootconfigChecksum = BootconfigChecksum32 (BootconfigBuf, ZR_BOOTCONFIG_SIZE);

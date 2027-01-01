@@ -47,10 +47,12 @@ STATIC EFI_GUID  gZirconMassStorageFileGuid = {
 STATIC CONST CHAR16  *mMenuItems[] = {
   L"Boot Android",
   L"Boot Recovery",
+  L"Reboot Recovery",
+  L"Reboot Fastboot (Bootloader)",
   L"Mass Storage",
   L"Shell",
   L"Reboot",
-  L"Power Off"
+  L"Shutdown"
 };
 
 #define MENU_ITEM_COUNT  (sizeof (mMenuItems) / sizeof (mMenuItems[0]))
@@ -373,7 +375,7 @@ UefiMain (
           break;
         }
         DrawMenu (Selected, L"Boot Android: loading (read-only)...");
-        Status = BootAndroidSlot (ImageHandle, Slot);
+        Status = BootAndroidSlot (ImageHandle, Slot, ZIRCON_BOOT_MODE_ANDROID);
         if (EFI_ERROR (Status)) {
           UnicodeSPrint (
             StatusMessage,
@@ -400,16 +402,42 @@ UefiMain (
           UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Boot Recovery: slot selection cancelled.");
           break;
         }
-        UnicodeSPrint (
-          StatusMessage,
-          sizeof (StatusMessage),
-          L"Boot Recovery (slot %c): not implemented yet (Step 5). No action taken.",
-          Slot
-          );
+        DrawMenu (Selected, L"Boot Recovery: loading (read-only)...");
+        Status = BootAndroidSlot (ImageHandle, Slot, ZIRCON_BOOT_MODE_RECOVERY);
+        if (EFI_ERROR (Status)) {
+          UnicodeSPrint (
+            StatusMessage,
+            sizeof (StatusMessage),
+            L"Boot Recovery (slot %c) aborted: %r (no storage writes)",
+            Slot,
+            Status
+            );
+        } else {
+          UnicodeSPrint (
+            StatusMessage,
+            sizeof (StatusMessage),
+            L"Boot Recovery returned unexpectedly: %r",
+            Status
+            );
+        }
         break;
       }
 
       case 2:
+        Print (L"\nRebooting (cold reset; no misc/BCB write, not guaranteed recovery mode)...\n");
+        gBS->Stall (300000);
+        gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+        UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Recovery failed: ResetSystem returned");
+        break;
+
+      case 3:
+        Print (L"\nRebooting (cold reset; no bootloader flag write, not guaranteed fastboot mode)...\n");
+        gBS->Stall (300000);
+        gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+        UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Fastboot failed: ResetSystem returned");
+        break;
+
+      case 4:
         DrawMenu (Selected, L"Mass Storage: launching...");
         Status = LaunchFvFile (ImageHandle, &gZirconMassStorageFileGuid);
         if (EFI_ERROR (Status)) {
@@ -419,7 +447,7 @@ UefiMain (
         }
         break;
 
-      case 3:
+      case 5:
         DrawMenu (Selected, L"Shell: launching...");
         Status = LaunchFvFile (ImageHandle, &gZirconShellFileGuid);
         if (EFI_ERROR (Status)) {
@@ -429,18 +457,18 @@ UefiMain (
         }
         break;
 
-      case 4:
+      case 6:
         Print (L"\nRebooting...\n");
         gBS->Stall (200000);
         gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
         UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot failed: ResetSystem returned");
         break;
 
-      case 5:
-        Print (L"\nPowering off...\n");
+      case 7:
+        Print (L"\nShutting down...\n");
         gBS->Stall (200000);
         gRT->ResetSystem (EfiResetShutdown, EFI_SUCCESS, 0, NULL);
-        UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Power Off failed: ResetSystem returned");
+        UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Shutdown failed: ResetSystem returned");
         break;
 
       default:
