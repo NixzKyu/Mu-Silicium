@@ -12,6 +12,7 @@
 
 #include <Uefi.h>
 
+#include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
 #include <Library/DevicePathLib.h>
@@ -29,6 +30,8 @@
 
 #include <Protocol/BlockIo.h>
 #include <Protocol/DiskIo.h>
+
+#define ZIRCON_MISC_COMMAND_SIZE 32
 
 //
 // ShellPkg/ShellPkg.dec: gUefiShellFileGuid
@@ -113,6 +116,150 @@ LaunchFvFile (
 
   Status = gBS->StartImage (ChildImageHandle, NULL, NULL);
   return Status;
+}
+
+/*
+ * SCOPED WRITE (user override "GAS WRITE MISC"/"OK TULIS MISC 32B"):
+ * Writes ONLY the bootloader_message.command field (first 32 bytes) of the
+ * "misc" partition. Reads full block 0, patches first 32 bytes, writes block 0.
+ * Does NOT touch bootloader_control at misc offset 0x800 or any other partition.
+ */
+STATIC
+EFI_STATUS
+ZrWriteMiscBootCommand (
+  IN CONST CHAR8  *Command
+  )
+{
+  EFI_STATUS Status;
+  EFI_HANDLE *Handles = NULL;
+  UINTN Count = 0;
+  UINTN i;
+  UINTN CmdLen;
+
+  CmdLen = AsciiStrLen (Command);
+  if (CmdLen == 0 || CmdLen >= ZIRCON_MISC_COMMAND_SIZE) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiBlockIoProtocolGuid, NULL, &Count, &Handles);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  for (i = 0; i < Count; i++) {
+    EFI_BLOCK_IO_PROTOCOL *BlockIo = NULL;
+    EFI_DISK_IO_PROTOCOL  *DiskIo = NULL;
+    UINT8  Hdr[512];
+    UINT64 PartEntryLba;
+    UINT32 NumEntries;
+    UINT32 EntrySize;
+    UINT8  *Entries;
+    UINTN  e;
+    UINT32 Bs;
+
+    Status = gBS->HandleProtocol (Handles[i], &gEfiBlockIoProtocolGuid, (VOID **)&BlockIo);
+    if (EFI_ERROR (Status) || BlockIo == NULL || !BlockIo->Media->MediaPresent || BlockIo->Media->BlockSize < 512) {
+      continue;
+    }
+    gBS->HandleProtocol (Handles[i], &gEfiDiskIoProtocolGuid, (VOID **)&DiskIo);
+    Bs = BlockIo->Media->BlockSize;
+
+    if (DiskIo != NULL) {
+      Status = DiskIo->ReadDisk (DiskIo, BlockIo->Media->MediaId, Bs, 512, Hdr);
+    } else {
+      Status = BlockIo->ReadBlocks (BlockIo, BlockIo->Media->MediaId, 1, 512, Hdr);
+    }
+    if (EFI_ERROR (Status) || CompareMem (Hdr, "EFI PART", 8) != 0) {
+      continue;
+    }
+    CopyMem (&PartEntryLba, Hdr + 72, sizeof (UINT64));
+    CopyMem (&NumEntries, Hdr + 80, sizeof (UINT32));
+    CopyMem (&EntrySize, Hdr + 84, sizeof (UINT32));
+    if (EntrySize < 128 || EntrySize > 1024 || NumEntries == 0 || NumEntries > 512) {
+      continue;
+    }
+    Entries = AllocateZeroPool ((UINTN)NumEntries * EntrySize);
+    if (Entries == NULL) {
+      continue;
+    }
+    if (DiskIo != NULL) {
+      Status = DiskIo->ReadDisk (DiskIo, BlockIo->Media->MediaId, PartEntryLba * Bs, (UINTN)NumEntries * EntrySize, Entries);
+    } else {
+      FreePool (Entries);
+      continue;
+    }
+    if (EFI_ERROR (Status)) { FreePool (Entries); continue; }
+
+    for (e = 0; e < NumEntries; e++) {
+      UINT8 *Ent = Entries + e * EntrySize;
+      CHAR16 *PName = (CHAR16 *)(Ent + 56);
+      BOOLEAN AllZero = TRUE;
+      UINTN b;
+      for (b = 0; b < 16; b++) { if (Ent[b] != 0) { AllZero = FALSE; break; } }
+      if (AllZero) continue;
+      {
+        CONST CHAR16 *A = PName;
+        CONST CHAR16 *B = L"misc";
+        while (*A && *B && *A == *B) { A++; B++; }
+        if (*A == 0 && *B == 0) {
+          UINT64 StartLba;
+          UINT64 EndLba;
+          UINT8 *BlockBuf;
+          UINT64 PartBytes;
+
+          CopyMem (&StartLba, Ent + 32, sizeof (UINT64));
+          CopyMem (&EndLba, Ent + 40, sizeof (UINT64));
+          PartBytes = (EndLba - StartLba + 1) * Bs;
+          if (PartBytes < 2048 || Bs < 512) {
+            FreePool (Entries);
+            FreePool (Handles);
+            return EFI_BAD_BUFFER_SIZE;
+          }
+
+          BlockBuf = AllocateZeroPool (Bs);
+          if (BlockBuf == NULL) {
+            FreePool (Entries);
+            FreePool (Handles);
+            return EFI_OUT_OF_RESOURCES;
+          }
+
+          /* Read first block of misc (contains bootloader_message). */
+          if (DiskIo != NULL) {
+            Status = DiskIo->ReadDisk (DiskIo, BlockIo->Media->MediaId, StartLba * Bs, Bs, BlockBuf);
+          } else {
+            Status = BlockIo->ReadBlocks (BlockIo, BlockIo->Media->MediaId, StartLba, Bs, BlockBuf);
+          }
+          if (EFI_ERROR (Status)) {
+            FreePool (BlockBuf); FreePool (Entries); FreePool (Handles);
+            return Status;
+          }
+
+          /* Patch ONLY command field (first 32 bytes). Preserve everything else. */
+          SetMem (BlockBuf, ZIRCON_MISC_COMMAND_SIZE, 0);
+          CopyMem (BlockBuf, Command, CmdLen);
+
+          Print (L"[MISC] writing command '%a' to misc LBA %lu (only first 32 bytes patched)\n", Command, StartLba);
+
+          /* Write back first block only. */
+          if (DiskIo != NULL) {
+            Status = DiskIo->WriteDisk (DiskIo, BlockIo->Media->MediaId, StartLba * Bs, Bs, BlockBuf);
+          } else {
+            Status = BlockIo->WriteBlocks (BlockIo, BlockIo->Media->MediaId, StartLba, Bs, BlockBuf);
+          }
+
+          FreePool (BlockBuf);
+          FreePool (Entries);
+          FreePool (Handles);
+          return Status;
+        }
+      }
+    }
+    FreePool (Entries);
+  }
+  if (Handles != NULL) {
+    FreePool (Handles);
+  }
+  return EFI_NOT_FOUND;
 }
 
 STATIC
@@ -336,6 +483,25 @@ UefiMain (
   gBS->SetWatchdogTimer (0, 0, 0, NULL);
   DEBUG ((EFI_D_ERROR, "ZirconBootMenu: fixed menu active (no BlockIo/ScsiDisk enumeration)\n"));
 
+  /* Try smallest console mode for largest text on high-res panels. */
+  if (gST->ConOut != NULL && gST->ConOut->Mode != NULL && gST->ConOut->Mode->MaxMode > 0) {
+    UINTN Best = gST->ConOut->Mode->Mode;
+    UINTN Cols = 0, Rows = 0;
+    UINTN BestCols = 0xFFFFFFFF;
+    UINTN i;
+    for (i = 0; i < (UINTN)gST->ConOut->Mode->MaxMode; i++) {
+      if (!EFI_ERROR (gST->ConOut->QueryMode (gST->ConOut, i, &Cols, &Rows))) {
+        if (Cols < BestCols) {
+          BestCols = Cols;
+          Best = i;
+        }
+      }
+    }
+    if (Best != (UINTN)gST->ConOut->Mode->Mode) {
+      gST->ConOut->SetMode (gST->ConOut, Best);
+    }
+  }
+
   while (TRUE) {
     DrawMenu (Selected, StatusMessage);
 
@@ -424,15 +590,27 @@ UefiMain (
       }
 
       case 2:
-        Print (L"\nRebooting (cold reset; no misc/BCB write, not guaranteed recovery mode)...\n");
-        gBS->Stall (300000);
+        Print (L"\nReboot Recovery: writing misc BCB command (32 bytes only)...\n");
+        Status = ZrWriteMiscBootCommand ("boot-recovery");
+        if (EFI_ERROR (Status)) {
+          UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Recovery: misc write failed: %r", Status);
+          break;
+        }
+        Print (L"Misc command set. Rebooting...\n");
+        gBS->Stall (500000);
         gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
         UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Recovery failed: ResetSystem returned");
         break;
 
       case 3:
-        Print (L"\nRebooting (cold reset; no bootloader flag write, not guaranteed fastboot mode)...\n");
-        gBS->Stall (300000);
+        Print (L"\nReboot Fastboot: writing misc BCB command (32 bytes only)...\n");
+        Status = ZrWriteMiscBootCommand ("bootonce-bootloader");
+        if (EFI_ERROR (Status)) {
+          UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Fastboot: misc write failed: %r", Status);
+          break;
+        }
+        Print (L"Misc command set. Rebooting...\n");
+        gBS->Stall (500000);
         gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
         UnicodeSPrint (StatusMessage, sizeof (StatusMessage), L"Reboot Fastboot failed: ResetSystem returned");
         break;

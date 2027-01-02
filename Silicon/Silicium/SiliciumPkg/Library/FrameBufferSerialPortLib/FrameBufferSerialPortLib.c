@@ -127,9 +127,14 @@ GetFontScale ()
 {
   // Get Smaller Display Dimension
   UINT32 ShorterDimension = (FB_WIDTH < FB_HEIGHT) ? FB_WIDTH : FB_HEIGHT;
+  UINT8 Scale;
 
-  // Return Calculated Font Scale
-  return (ShorterDimension < 426) ? 1 : (UINT8)(ShorterDimension / 426);
+  // Return Calculated Font Scale (bumped for readability on high-res panels)
+  Scale = (ShorterDimension < 426) ? 1 : (UINT8)(ShorterDimension / 426);
+  if (Scale < 3 && ShorterDimension >= 720) {
+    Scale++;
+  }
+  return Scale;
 }
 
 VOID
